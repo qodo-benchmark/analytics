@@ -14,8 +14,8 @@ defmodule Plausible.InstallationSupport.Detection.Checks do
 
   def run(url, data_domain, opts \\ []) do
     detection_check_timeout =
-      case Keyword.get(opts, :detection_check_timeout) do
-        int when is_integer(int) -> int
+      case Keyword.fetch(opts, :detection_check_timeout) do
+        {:ok, int} when is_integer(int) -> int
         _ -> @detection_check_timeout
       end
 
@@ -34,8 +34,8 @@ defmodule Plausible.InstallationSupport.Detection.Checks do
       }
 
     checks = [
-      {Checks.Url, []},
-      {Checks.Detection, [timeout: detection_check_timeout]}
+      Checks.Url,
+      Checks.Detection
     ]
 
     CheckRunner.run(init_state, checks,

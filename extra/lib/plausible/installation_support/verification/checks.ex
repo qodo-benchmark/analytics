@@ -15,8 +15,8 @@ defmodule Plausible.InstallationSupport.Verification.Checks do
   def run(url, data_domain, installation_type, opts \\ []) do
     # Timeout option for testing purposes
     verify_installation_check_timeout =
-      case Keyword.get(opts, :verify_installation_check_timeout) do
-        int when is_integer(int) -> int
+      case Keyword.fetch(opts, :verify_installation_check_timeout) do
+        {:ok, int} when is_integer(int) -> int
         _ -> @verify_installation_check_timeout
       end
 
@@ -35,9 +35,9 @@ defmodule Plausible.InstallationSupport.Verification.Checks do
       }
 
     checks = [
-      {Checks.Url, []},
-      {Checks.VerifyInstallation, [timeout: verify_installation_check_timeout]},
-      {Checks.VerifyInstallationCacheBust, [timeout: verify_installation_check_timeout]}
+      Checks.Url,
+      Checks.VerifyInstallation,
+      Checks.VerifyInstallationCacheBust
     ]
 
     CheckRunner.run(init_state, checks,

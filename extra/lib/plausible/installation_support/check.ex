@@ -25,7 +25,7 @@ defmodule Plausible.InstallationSupport.Check do
       @behaviour Plausible.InstallationSupport.Check
 
       def perform_safe(state, opts) do
-        timeout = Keyword.get(opts, :timeout, 10_000)
+        timeout = Keyword.fetch!(opts, :timeout)
 
         task =
           Task.async(fn ->
