@@ -92,6 +92,7 @@
   --color-gray-750: rgb(50 50 54);
   --color-gray-825: rgb(35 35 38);
   --color-gray-850: rgb(34 34 38);
+  --color-gray-950: rgb(9 9 11);
 
   /* Set v3 default ring behavior */
   --default-ring-width: 2px;
