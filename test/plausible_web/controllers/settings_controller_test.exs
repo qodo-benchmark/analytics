@@ -1752,15 +1752,13 @@ defmodule PlausibleWeb.SettingsControllerTest do
          ordered_team_menu_keys \\ []
        ) do
     expected_account_items =
-      ordered_account_menu_keys
-      |> get_expected_menu()
+      get_expected_menu(ordered_account_menu_keys)
       |> Enum.map(fn {text, "/settings/" <> path_fragment} ->
         {"Account: #{text}", path_fragment}
       end)
 
     expected_team_items =
-      ordered_team_menu_keys
-      |> get_expected_menu()
+      get_expected_menu(ordered_team_menu_keys)
       |> Enum.map(fn {text, "/settings/" <> path_fragment} ->
         {"Team: #{text}", path_fragment}
       end)
@@ -1776,18 +1774,18 @@ defmodule PlausibleWeb.SettingsControllerTest do
 
   defp get_expected_menu(ordered_menu_keys) do
     ordered_menu_keys
-    |> Keyword.new(&{&1, nil})
+    |> Enum.map(&{&1, nil})
     |> Keyword.intersect(@menu_items)
     |> Keyword.values()
   end
 
   defp refute_unexpected_menu_items(html, unexpected_menu_keys) do
-    refuted_menu_items = @menu_items |> Keyword.take(unexpected_menu_keys) |> Keyword.values()
+    refuted_menu_items = Keyword.take(@menu_items, unexpected_menu_keys) |> Keyword.values()
 
-    for {text, link} <- refuted_menu_items do
+    Enum.each(refuted_menu_items, fn {text, link} ->
       refute html =~ text
       refute html =~ link
-    end
+    end)
 
     html
   end
@@ -1798,7 +1796,7 @@ defmodule PlausibleWeb.SettingsControllerTest do
   end
 
   defp parse_option(option),
-    do: {Floki.text(option), Floki.attribute(option, "value") |> List.first()}
+    do: {Floki.text(option), Floki.attribute(option, "value")}
 
   defp get_sidebar_menu_items(document) do
     Floki.find(document, "[data-testid='settings-sidebar'] a")
@@ -1806,5 +1804,5 @@ defmodule PlausibleWeb.SettingsControllerTest do
   end
 
   defp parse_link(link),
-    do: {Floki.text(link) |> String.trim(), Floki.attribute(link, "href") |> List.first()}
+    do: {Floki.text(link) |> String.trim(), Floki.attribute(link, "href")}
 end
