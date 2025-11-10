@@ -892,7 +892,7 @@ defmodule PlausibleWeb.Components.Generic do
       end
 
     text =
-      case assigns.theme do
+      case assigns[:theme] do
         "default" ->
           %{
             light: "text-indigo-700",
@@ -927,10 +927,10 @@ defmodule PlausibleWeb.Components.Generic do
 
     icon_class = [
       "size-#{assigns.size}",
-      text.light,
-      "group-hover/button:" <> text.light_hover,
-      "dark:" <> text.dark,
-      "dark:group-hover/button:" <> text.dark_hover,
+      text[:light],
+      "group-hover/button:" <> text[:light_hover],
+      "dark:" <> text[:dark],
+      "dark:group-hover/button:" <> text[:dark_hover],
       "transition-colors",
       "duration-150",
       assigns.icon_class
@@ -942,7 +942,7 @@ defmodule PlausibleWeb.Components.Generic do
       |> assign(:button_class, button_class)
       |> assign(:icon_class, icon_class)
 
-    if assigns[:href] do
+    if assigns.href do
       ~H"""
       <.unstyled_link href={@href} class={@button_class} {@rest}>
         <span :if={@icon_source == :inner_block}>
@@ -977,7 +977,7 @@ defmodule PlausibleWeb.Components.Generic do
 
   def edit_button(assigns) do
     ~H"""
-    <.icon_button :let={icon_class} href={@href} class={@class} {@rest}>
+    <.icon_button href={@href} class={@class} {@rest}>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         fill="none"

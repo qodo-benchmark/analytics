@@ -122,7 +122,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
   end
 
   def handle_event("edit-shared-link", %{"slug" => slug}, socket) do
-    shared_link = Plausible.Repo.get_by(Plausible.Site.SharedLink, slug: slug)
+    shared_link = Plausible.Repo.get_by!(Plausible.Site.SharedLink, slug: slug)
 
     socket =
       socket |> assign(form_shared_link: shared_link) |> Modal.open("shared-links-form-modal")
@@ -161,7 +161,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
       Plausible.Repo.all(
         from(l in Plausible.Site.SharedLink,
           where:
-            l.site_id == ^socket.assigns.site.id and
+            l.site_id == ^socket.assigns.site_id and
               l.name not in ^Plausible.Sites.shared_link_special_names(),
           order_by: [desc: l.id]
         )
