@@ -846,7 +846,7 @@ defmodule PlausibleWeb.Components.Generic do
           aria-hidden="true"
           class={[
             "inline-block size-5 rounded-full bg-white shadow transform transition ease-in-out duration-200",
-            if(@set_to, do: "translate-x-5", else: "translate-x-0")
+            if(@set_to, do: "translate-x-6", else: "translate-x-0")
           ]}
         />
       </button>
