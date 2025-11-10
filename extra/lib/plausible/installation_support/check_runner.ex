@@ -37,7 +37,7 @@ defmodule Plausible.InstallationSupport.CheckRunner do
             {:cont,
              state
              |> notify_check_start(check, slowdown)
-             |> check.perform_safe()}
+             |> check.perform_safe([])}
           end
         end
       )
@@ -45,7 +45,7 @@ defmodule Plausible.InstallationSupport.CheckRunner do
     notify_all_checks_done(state, slowdown)
   end
 
-  defp notify_check_start(state, check, slowdown) do
+  defp notify_check_start(state, {check, _opts}, slowdown) do
     if is_pid(state.report_to) do
       if is_integer(slowdown) and slowdown > 0, do: :timer.sleep(slowdown)
       send(state.report_to, {:check_start, {check, state}})
