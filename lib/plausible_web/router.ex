@@ -268,35 +268,37 @@ defmodule PlausibleWeb.Router do
         get "/:domain/funnels/:id", StatsController, :funnel
       end
 
-      get "/:domain/current-visitors", StatsController, :current_visitors
-      get "/:domain/main-graph", StatsController, :main_graph
-      get "/:domain/top-stats", StatsController, :top_stats
-      get "/:domain/sources", StatsController, :sources
-      get "/:domain/channels", StatsController, :channels
-      get "/:domain/utm_mediums", StatsController, :utm_mediums
-      get "/:domain/utm_sources", StatsController, :utm_sources
-      get "/:domain/utm_campaigns", StatsController, :utm_campaigns
-      get "/:domain/utm_contents", StatsController, :utm_contents
-      get "/:domain/utm_terms", StatsController, :utm_terms
-      get "/:domain/referrers/:referrer", StatsController, :referrer_drilldown
-      get "/:domain/pages", StatsController, :pages
-      get "/:domain/entry-pages", StatsController, :entry_pages
-      get "/:domain/exit-pages", StatsController, :exit_pages
-      get "/:domain/countries", StatsController, :countries
-      get "/:domain/regions", StatsController, :regions
-      get "/:domain/cities", StatsController, :cities
-      get "/:domain/browsers", StatsController, :browsers
-      get "/:domain/browser-versions", StatsController, :browser_versions
-      get "/:domain/operating-systems", StatsController, :operating_systems
-      get "/:domain/operating-system-versions", StatsController, :operating_system_versions
-      get "/:domain/screen-sizes", StatsController, :screen_sizes
-      get "/:domain/conversions", StatsController, :conversions
-      get "/:domain/custom-prop-values/:prop_key", StatsController, :custom_prop_values
-      get "/:domain/suggestions/:filter_name", StatsController, :filter_suggestions
+      scope private: %{allow_consolidated_views: true} do
+        get "/:domain/current-visitors", StatsController, :current_visitors
+        get "/:domain/main-graph", StatsController, :main_graph
+        get "/:domain/top-stats", StatsController, :top_stats
+        get "/:domain/sources", StatsController, :sources
+        get "/:domain/channels", StatsController, :channels
+        get "/:domain/utm_mediums", StatsController, :utm_mediums
+        get "/:domain/utm_sources", StatsController, :utm_sources
+        get "/:domain/utm_campaigns", StatsController, :utm_campaigns
+        get "/:domain/utm_contents", StatsController, :utm_contents
+        get "/:domain/utm_terms", StatsController, :utm_terms
+        get "/:domain/referrers/:referrer", StatsController, :referrer_drilldown
+        get "/:domain/pages", StatsController, :pages
+        get "/:domain/entry-pages", StatsController, :entry_pages
+        get "/:domain/exit-pages", StatsController, :exit_pages
+        get "/:domain/countries", StatsController, :countries
+        get "/:domain/regions", StatsController, :regions
+        get "/:domain/cities", StatsController, :cities
+        get "/:domain/browsers", StatsController, :browsers
+        get "/:domain/browser-versions", StatsController, :browser_versions
+        get "/:domain/operating-systems", StatsController, :operating_systems
+        get "/:domain/operating-system-versions", StatsController, :operating_system_versions
+        get "/:domain/screen-sizes", StatsController, :screen_sizes
+        get "/:domain/conversions", StatsController, :conversions
+        get "/:domain/custom-prop-values/:prop_key", StatsController, :custom_prop_values
+        get "/:domain/suggestions/:filter_name", StatsController, :filter_suggestions
 
-      get "/:domain/suggestions/custom-prop-values/:prop_key",
-          StatsController,
-          :custom_prop_value_filter_suggestions
+        get "/:domain/suggestions/custom-prop-values/:prop_key",
+            StatsController,
+            :custom_prop_value_filter_suggestions
+      end
     end
 
     scope "/:domain/segments", PlausibleWeb.Api.Internal do
@@ -307,6 +309,9 @@ defmodule PlausibleWeb.Router do
   end
 
   scope "/api/v1/stats", PlausibleWeb.Api,
+    private: %{
+      allow_consolidated_views: true
+    },
     assigns: %{api_scope: "stats:read:*", api_context: :site} do
     pipe_through [:public_api, PlausibleWeb.Plugs.AuthorizePublicAPI]
 
@@ -317,7 +322,14 @@ defmodule PlausibleWeb.Router do
   end
 
   scope "/api/v2", PlausibleWeb.Api,
-    assigns: %{api_scope: "stats:read:*", api_context: :site, schema_type: :public} do
+    private: %{
+      allow_consolidated_views: true
+    },
+    assigns: %{
+      api_scope: "stats:read:*",
+      api_context: :site,
+      schema_type: :public
+    } do
     pipe_through [:public_api, PlausibleWeb.Plugs.AuthorizePublicAPI]
 
     post "/query", ExternalQueryApiController, :query
@@ -362,7 +374,7 @@ defmodule PlausibleWeb.Router do
 
         post "/", ExternalSitesController, :create_site
 
-        scope assigns: %{api_context: :site} do
+        scope assigns: %{api_context: :site}, private: %{allow_consolidated_views: true} do
           put "/shared-links", ExternalSitesController, :find_or_create_shared_link
 
           put "/goals", ExternalSitesController, :find_or_create_goal
@@ -559,6 +571,91 @@ defmodule PlausibleWeb.Router do
     post "/sites", SiteController, :create_site
     post "/sites/:domain/make-public", SiteController, :make_public
     post "/sites/:domain/make-private", SiteController, :make_private
+
+    get "/sites/:domain/memberships/invite", Site.MembershipController, :invite_member_form
+    post "/sites/:domain/memberships/invite", Site.MembershipController, :invite_member
+
+    post "/sites/invitations/:invitation_id/accept", InvitationController, :accept_invitation
+
+    post "/sites/invitations/:invitation_id/reject", InvitationController, :reject_invitation
+
+    delete "/sites/:domain/invitations/:invitation_id", InvitationController, :remove_invitation
+
+    get "/sites/:domain/transfer-ownership", Site.MembershipController, :transfer_ownership_form
+    post "/sites/:domain/transfer-ownership", Site.MembershipController, :transfer_ownership
+
+    get "/sites/:domain/change-team", Site.MembershipController, :change_team_form
+    post "/sites/:domain/change-team", Site.MembershipController, :change_team
+
+    put "/sites/:domain/memberships/u/:id/role/:new_role",
+        Site.MembershipController,
+        :update_role_by_user
+
+    delete "/sites/:domain/memberships/u/:id", Site.MembershipController, :remove_member_by_user
+
+    scope alias: Live, assigns: %{connect_live_socket: true} do
+      pipe_through [:app_layout, PlausibleWeb.RequireAccountPlug]
+
+      scope assigns: %{
+              dogfood_page_path: "/:website/installation"
+            } do
+        live "/:domain/installation", Installation, :installation, as: :site
+      end
+
+      scope assigns: %{
+              dogfood_page_path: "/:website/verification"
+            } do
+        live "/:domain/verification",
+             on_ee(do: Verification, else: AwaitingPageviews),
+             :verification,
+             as: :site
+      end
+
+      scope assigns: %{
+              dogfood_page_path: "/:website/change-domain"
+            } do
+        live "/:domain/change-domain", ChangeDomain, :change_domain, as: :site
+        live "/:domain/change-domain/success", ChangeDomain, :success, as: :site
+      end
+    end
+
+    get "/:domain/settings/people", SiteController, :settings_people
+    get "/:domain/settings/visibility", SiteController, :settings_visibility
+
+    on_ee do
+      get "/:domain/settings/funnels", SiteController, :settings_funnels
+    end
+
+    get "/:domain/settings/danger-zone", SiteController, :settings_danger_zone
+    get "/:domain/settings/integrations", SiteController, :settings_integrations
+    get "/:domain/settings/shields/:shield", SiteController, :settings_shields
+    get "/:domain/settings/imports-exports", SiteController, :settings_imports_exports
+
+    put "/:domain/settings/google", SiteController, :update_google_auth
+    delete "/:domain/settings/google-search", SiteController, :delete_google_auth
+    delete "/:domain/settings/google-import", SiteController, :delete_google_auth
+    delete "/:domain", SiteController, :delete_site
+    delete "/:domain/stats", SiteController, :reset_stats
+
+    get "/:domain/import/google-analytics/property",
+        GoogleAnalyticsController,
+        :property_form
+
+    post "/:domain/import/google-analytics/property",
+         GoogleAnalyticsController,
+         :property
+
+    get "/:domain/import/google-analytics/confirm", GoogleAnalyticsController, :confirm
+    post "/:domain/settings/google-import", GoogleAnalyticsController, :import
+
+    delete "/:domain/settings/forget-imported", SiteController, :forget_imported
+    delete "/:domain/settings/forget-import/:import_id", SiteController, :forget_import
+
+    get "/:domain/download/export", SiteController, :download_export
+    get "/:domain/settings/import", SiteController, :csv_import
+
+    get "/debug/clickhouse", DebugController, :clickhouse
+
     post "/sites/:domain/weekly-report/enable", SiteController, :enable_weekly_report
     post "/sites/:domain/weekly-report/disable", SiteController, :disable_weekly_report
     post "/sites/:domain/weekly-report/recipients", SiteController, :add_weekly_report_recipient
@@ -598,104 +695,24 @@ defmodule PlausibleWeb.Router do
            SiteController,
            :remove_traffic_change_notification_recipient
 
-    get "/sites/:domain/memberships/invite", Site.MembershipController, :invite_member_form
-    post "/sites/:domain/memberships/invite", Site.MembershipController, :invite_member
-
-    post "/sites/invitations/:invitation_id/accept", InvitationController, :accept_invitation
-
-    post "/sites/invitations/:invitation_id/reject", InvitationController, :reject_invitation
-
-    delete "/sites/:domain/invitations/:invitation_id", InvitationController, :remove_invitation
-
-    get "/sites/:domain/transfer-ownership", Site.MembershipController, :transfer_ownership_form
-    post "/sites/:domain/transfer-ownership", Site.MembershipController, :transfer_ownership
-
-    get "/sites/:domain/change-team", Site.MembershipController, :change_team_form
-    post "/sites/:domain/change-team", Site.MembershipController, :change_team
-
-    put "/sites/:domain/memberships/u/:id/role/:new_role",
-        Site.MembershipController,
-        :update_role_by_user
-
-    delete "/sites/:domain/memberships/u/:id", Site.MembershipController, :remove_member_by_user
-
     get "/sites/:domain/weekly-report/unsubscribe", UnsubscribeController, :weekly_report
     get "/sites/:domain/monthly-report/unsubscribe", UnsubscribeController, :monthly_report
 
-    scope alias: Live, assigns: %{connect_live_socket: true} do
-      pipe_through [:app_layout, PlausibleWeb.RequireAccountPlug]
+    scope private: %{allow_consolidated_views: true} do
+      get "/:domain/settings", SiteController, :settings
+      get "/:domain/settings/general", SiteController, :settings_general
+      get "/:domain/settings/goals", SiteController, :settings_goals
+      get "/:domain/settings/properties", SiteController, :settings_props
+      get "/:domain/settings/email-reports", SiteController, :settings_email_reports
 
-      scope assigns: %{
-              dogfood_page_path: "/:website/installation"
-            } do
-        live "/:domain/installation", Installation, :installation, as: :site
-      end
+      put "/:domain/settings/features/visibility/:setting",
+          SiteController,
+          :update_feature_visibility
 
-      scope assigns: %{
-              dogfood_page_path: "/:website/verification"
-            } do
-        live "/:domain/verification",
-             on_ee(do: Verification, else: AwaitingPageviews),
-             :verification,
-             as: :site
-      end
+      put "/:domain/settings", SiteController, :update_settings
 
-      scope assigns: %{
-              dogfood_page_path: "/:website/change-domain"
-            } do
-        live "/:domain/change-domain", ChangeDomain, :change_domain, as: :site
-        live "/:domain/change-domain/success", ChangeDomain, :success, as: :site
-      end
+      get "/:domain/export", StatsController, :csv_export
+      get "/:domain/*path", StatsController, :stats
     end
-
-    get "/:domain/settings", SiteController, :settings
-    get "/:domain/settings/general", SiteController, :settings_general
-    get "/:domain/settings/people", SiteController, :settings_people
-    get "/:domain/settings/visibility", SiteController, :settings_visibility
-    get "/:domain/settings/goals", SiteController, :settings_goals
-    get "/:domain/settings/properties", SiteController, :settings_props
-
-    on_ee do
-      get "/:domain/settings/funnels", SiteController, :settings_funnels
-    end
-
-    get "/:domain/settings/email-reports", SiteController, :settings_email_reports
-    get "/:domain/settings/danger-zone", SiteController, :settings_danger_zone
-    get "/:domain/settings/integrations", SiteController, :settings_integrations
-    get "/:domain/settings/shields/:shield", SiteController, :settings_shields
-    get "/:domain/settings/imports-exports", SiteController, :settings_imports_exports
-
-    put "/:domain/settings/features/visibility/:setting",
-        SiteController,
-        :update_feature_visibility
-
-    put "/:domain/settings", SiteController, :update_settings
-    put "/:domain/settings/google", SiteController, :update_google_auth
-    delete "/:domain/settings/google-search", SiteController, :delete_google_auth
-    delete "/:domain/settings/google-import", SiteController, :delete_google_auth
-    delete "/:domain", SiteController, :delete_site
-    delete "/:domain/stats", SiteController, :reset_stats
-
-    get "/:domain/import/google-analytics/property",
-        GoogleAnalyticsController,
-        :property_form
-
-    post "/:domain/import/google-analytics/property",
-         GoogleAnalyticsController,
-         :property
-
-    get "/:domain/import/google-analytics/confirm", GoogleAnalyticsController, :confirm
-    post "/:domain/settings/google-import", GoogleAnalyticsController, :import
-
-    delete "/:domain/settings/forget-imported", SiteController, :forget_imported
-    delete "/:domain/settings/forget-import/:import_id", SiteController, :forget_import
-
-    get "/:domain/download/export", SiteController, :download_export
-    get "/:domain/settings/import", SiteController, :csv_import
-
-    get "/debug/clickhouse", DebugController, :clickhouse
-
-    get "/:domain/export", StatsController, :csv_export
-    get "/:domain/*path", StatsController, :stats
   end
 end
