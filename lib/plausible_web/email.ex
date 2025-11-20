@@ -135,7 +135,7 @@ defmodule PlausibleWeb.Email do
     |> to(email)
     |> tag("spike-notification")
     |> subject(
-      "Traffic spike on #{if Plausible.Sites.consolidated?(site), do: "your sites", else: site.domain}"
+      "Traffic Spike on #{if Plausible.Sites.consolidated?(site), do: "your sites", else: site.domain}"
     )
     |> render("spike_notification.html", %{
       site: site,
@@ -151,7 +151,7 @@ defmodule PlausibleWeb.Email do
     |> to(email)
     |> tag("drop-notification")
     |> subject(
-      "Traffic drop on #{if Plausible.Sites.consolidated?(site), do: "your sites", else: site.domain}"
+      "Traffic Drop on #{if Plausible.Sites.consolidated?(site), do: "your sites", else: site.domain}"
     )
     |> render("drop_notification.html", %{
       site: site,

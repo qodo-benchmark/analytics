@@ -78,7 +78,7 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
     dashboard_link =
       if site_member?(site, recipient_email) do
         Routes.stats_url(PlausibleWeb.Endpoint, :stats, site.domain, []) <>
-          "?__team=#{site.team.identifier}"
+          "&__team=#{site.team.identifier}"
       end
 
     template =
@@ -98,7 +98,7 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
     dashboard_link =
       if site_member? do
         Routes.stats_url(PlausibleWeb.Endpoint, :stats, site.domain, []) <>
-          "?__team=#{site.team.identifier}"
+          "&__team=#{site.team.identifier}"
       end
 
     installation_link =
@@ -170,7 +170,7 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
       inner_join: u in assoc(tm, :user),
       left_join: gm in assoc(tm, :guest_memberships),
       where: tm.team_id == ^site.team_id,
-      where: tm.role != :guest or gm.site_id == ^site.id,
+      where: tm.role != :guest and gm.site_id == ^site.id,
       where: u.email == ^recipient_email
     )
     |> Repo.exists?()
