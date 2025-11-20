@@ -1028,7 +1028,7 @@ defmodule Plausible.SitesTest do
       link = insert(:shared_link, site: site)
 
       # base url in tests is http://localhost:8000, in prod, it's https://plausible.io
-      assert "http://localhost:8000/share/example.com%2Fdeep%2Fpath?auth=" <> slug =
+      assert "http://localhost:8000/share/example.com/deep/path?auth=" <> slug =
                Sites.shared_link_url(site, link)
 
       # we assume slug is URL safe
@@ -1041,7 +1041,7 @@ defmodule Plausible.SitesTest do
 
       assert "http://localhost:8000/a-café.fr" = PlausibleWeb.StatsView.pretty_stats_url(site)
 
-      assert "http://localhost:8000/share/a-caf%C3%A9.fr?" <> _q =
+      assert "http://localhost:8000/share/a-café.fr?" <> _q =
                Sites.shared_link_url(site, link)
     end
   end
