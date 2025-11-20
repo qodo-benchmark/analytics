@@ -301,8 +301,7 @@ defmodule PlausibleWeb.Router do
       end
     end
 
-    scope "/:domain/segments", PlausibleWeb.Api.Internal,
-      private: %{allow_consolidated_views: true} do
+    scope "/:domain/segments", PlausibleWeb.Api.Internal do
       post "/", SegmentsController, :create
       patch "/:segment_id", SegmentsController, :update
       delete "/:segment_id", SegmentsController, :delete
@@ -310,6 +309,9 @@ defmodule PlausibleWeb.Router do
   end
 
   scope "/api/v1/stats", PlausibleWeb.Api,
+    private: %{
+      allow_consolidated_views: true
+    },
     assigns: %{api_scope: "stats:read:*", api_context: :site} do
     pipe_through [:public_api, PlausibleWeb.Plugs.AuthorizePublicAPI]
 
@@ -372,7 +374,7 @@ defmodule PlausibleWeb.Router do
 
         post "/", ExternalSitesController, :create_site
 
-        scope assigns: %{api_context: :site} do
+        scope assigns: %{api_context: :site}, private: %{allow_consolidated_views: true} do
           put "/shared-links", ExternalSitesController, :find_or_create_shared_link
 
           put "/goals", ExternalSitesController, :find_or_create_goal
@@ -654,49 +656,49 @@ defmodule PlausibleWeb.Router do
 
     get "/debug/clickhouse", DebugController, :clickhouse
 
+    post "/sites/:domain/weekly-report/enable", SiteController, :enable_weekly_report
+    post "/sites/:domain/weekly-report/disable", SiteController, :disable_weekly_report
+    post "/sites/:domain/weekly-report/recipients", SiteController, :add_weekly_report_recipient
+
+    delete "/sites/:domain/weekly-report/recipients/:recipient",
+           SiteController,
+           :remove_weekly_report_recipient
+
+    post "/sites/:domain/monthly-report/enable", SiteController, :enable_monthly_report
+    post "/sites/:domain/monthly-report/disable", SiteController, :disable_monthly_report
+
+    post "/sites/:domain/monthly-report/recipients",
+         SiteController,
+         :add_monthly_report_recipient
+
+    delete "/sites/:domain/monthly-report/recipients/:recipient",
+           SiteController,
+           :remove_monthly_report_recipient
+
+    post "/sites/:domain/traffic-change-notification/:type/enable",
+         SiteController,
+         :enable_traffic_change_notification
+
+    post "/sites/:domain/traffic-change-notification/:type/disable",
+         SiteController,
+         :disable_traffic_change_notification
+
+    put "/sites/:domain/traffic-change-notification/:type",
+        SiteController,
+        :update_traffic_change_notification
+
+    post "/sites/:domain/traffic-change-notification/:type/recipients",
+         SiteController,
+         :add_traffic_change_notification_recipient
+
+    delete "/sites/:domain/traffic-change-notification/:type/recipients/:recipient",
+           SiteController,
+           :remove_traffic_change_notification_recipient
+
+    get "/sites/:domain/weekly-report/unsubscribe", UnsubscribeController, :weekly_report
+    get "/sites/:domain/monthly-report/unsubscribe", UnsubscribeController, :monthly_report
+
     scope private: %{allow_consolidated_views: true} do
-      post "/sites/:domain/weekly-report/enable", SiteController, :enable_weekly_report
-      post "/sites/:domain/weekly-report/disable", SiteController, :disable_weekly_report
-      post "/sites/:domain/weekly-report/recipients", SiteController, :add_weekly_report_recipient
-
-      delete "/sites/:domain/weekly-report/recipients/:recipient",
-             SiteController,
-             :remove_weekly_report_recipient
-
-      post "/sites/:domain/monthly-report/enable", SiteController, :enable_monthly_report
-      post "/sites/:domain/monthly-report/disable", SiteController, :disable_monthly_report
-
-      post "/sites/:domain/monthly-report/recipients",
-           SiteController,
-           :add_monthly_report_recipient
-
-      delete "/sites/:domain/monthly-report/recipients/:recipient",
-             SiteController,
-             :remove_monthly_report_recipient
-
-      post "/sites/:domain/traffic-change-notification/:type/enable",
-           SiteController,
-           :enable_traffic_change_notification
-
-      post "/sites/:domain/traffic-change-notification/:type/disable",
-           SiteController,
-           :disable_traffic_change_notification
-
-      put "/sites/:domain/traffic-change-notification/:type",
-          SiteController,
-          :update_traffic_change_notification
-
-      post "/sites/:domain/traffic-change-notification/:type/recipients",
-           SiteController,
-           :add_traffic_change_notification_recipient
-
-      delete "/sites/:domain/traffic-change-notification/:type/recipients/:recipient",
-             SiteController,
-             :remove_traffic_change_notification_recipient
-
-      get "/sites/:domain/weekly-report/unsubscribe", UnsubscribeController, :weekly_report
-      get "/sites/:domain/monthly-report/unsubscribe", UnsubscribeController, :monthly_report
-
       get "/:domain/settings", SiteController, :settings
       get "/:domain/settings/general", SiteController, :settings_general
       get "/:domain/settings/goals", SiteController, :settings_goals
