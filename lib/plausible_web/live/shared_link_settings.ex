@@ -94,7 +94,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
             <.input_with_clipboard
               name={link.slug}
               id={link.slug}
-              value={shared_link_dest(@site, link)}
+              value={Plausible.Sites.shared_link_url(@site, link)}
             />
           </.td>
           <.td actions>
@@ -122,7 +122,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
   end
 
   def handle_event("edit-shared-link", %{"slug" => slug}, socket) do
-    shared_link = Plausible.Repo.get_by(Plausible.Site.SharedLink, slug: slug)
+    shared_link = Plausible.Repo.get_by!(Plausible.Site.SharedLink, slug: slug)
 
     socket =
       socket |> assign(form_shared_link: shared_link) |> Modal.open("shared-links-form-modal")
@@ -131,12 +131,9 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
   end
 
   def handle_event("delete-shared-link", %{"slug" => slug}, socket) do
-    site_id = socket.assigns.site.id
-
     case Plausible.Repo.delete_all(
            from(l in Plausible.Site.SharedLink,
-             where: l.slug == ^slug,
-             where: l.site_id == ^site_id
+             where: l.slug == ^slug
            )
          ) do
       {1, _} ->
@@ -156,29 +153,15 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
     end
   end
 
-  def handle_info({:shared_link_added, _shared_link}, socket) do
-    shared_links =
-      Plausible.Repo.all(
-        from(l in Plausible.Site.SharedLink,
-          where:
-            l.site_id == ^socket.assigns.site.id and
-              l.name not in ^Plausible.Sites.shared_link_special_names(),
-          order_by: [desc: l.id]
-        )
-      )
-
+  def handle_info({:shared_link_added, shared_link}, socket) do
     socket =
       socket
       |> assign(
-        shared_links: shared_links,
+        shared_links: [shared_link | socket.assigns.shared_links],
         form_shared_link: nil
       )
       |> put_live_flash(:success, "Shared link saved")
 
     {:noreply, socket}
-  end
-
-  defp shared_link_dest(site, link) do
-    Routes.stats_path(PlausibleWeb.Endpoint, :shared_link, site.domain, auth: link.slug)
   end
 end
