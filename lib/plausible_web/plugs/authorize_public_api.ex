@@ -53,7 +53,6 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
 
     with {:ok, token} <- get_bearer_token(conn),
          {:ok, api_key, limit_key, hourly_limit} <- find_api_key(conn, token, context),
-         :ok <- check_api_key_rate_limit(limit_key, hourly_limit),
          {:ok, conn} <- verify_by_scope(conn, api_key, requested_scope) do
       conn
       |> assign(:current_user, api_key.user)
