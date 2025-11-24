@@ -7,9 +7,8 @@ interface SourceFaviconProps {
 }
 
 export const SourceFavicon = ({ name, className }: SourceFaviconProps) => {
-  const sourceName = name.toLowerCase()
   const needsWhiteBg =
-    sourceName.includes('github') || sourceName.includes('chatgpt.com')
+    name.includes('github') || name.includes('chatgpt.com')
 
   return (
     <img

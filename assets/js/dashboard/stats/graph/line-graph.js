@@ -90,8 +90,8 @@ class LineGraph extends React.Component {
               zeroLineColor: 'transparent',
               drawBorder: false,
               color: this.props.darkTheme
-                ? 'rgba(39, 39, 42, 0.75)'
-                : 'rgb(236, 236, 238)'
+                ? 'rgb(236, 236, 238)'
+                : 'rgba(39, 39, 42, 0.75)'
             }
           },
           yComparison: {

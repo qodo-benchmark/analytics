@@ -122,7 +122,7 @@ export default function GraphTooltip(graphData, metric, query) {
       tooltipRoot = createRoot(tooltipEl)
     }
 
-    const bgClass = isDarkMode() ? 'bg-gray-950' : 'bg-gray-800'
+    const bgClass = isDarkMode() ? 'bg-gray-800' : 'bg-gray-950'
     tooltipEl.className = `absolute text-sm font-normal py-3 px-4 pointer-events-none rounded-md z-[100] min-w-[180px] ${bgClass}`
 
     if (tooltipEl && offset && window.innerWidth < 768) {

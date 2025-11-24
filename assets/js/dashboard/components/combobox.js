@@ -341,7 +341,7 @@ export default function PlausibleCombobox({
   const defaultBoxClass =
     'pl-2 pr-8 py-1 w-full dark:bg-gray-750 dark:text-gray-300 rounded-md shadow-xs border border-gray-300 dark:border-gray-750'
   const finalBoxClass = classNames(boxClass || defaultBoxClass, {
-    'ring-3 ring-indigo-500/20 dark:ring-indigo-500/25 border !border-indigo-500':
+    'ring-2 ring-indigo-500/20 dark:ring-indigo-500/25 border !border-indigo-500':
       isOpen
   })
 
@@ -365,7 +365,7 @@ export default function PlausibleCombobox({
         >
           <ul
             ref={listRef}
-            className="z-50 absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1/5 ring-black focus:outline-hidden sm:text-sm dark:bg-gray-800"
+            className="z-50 absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1/5 ring-black focus:outline-hidden sm:text-sm dark:bg-gray-900"
           >
             {renderDropDownContent()}
           </ul>
