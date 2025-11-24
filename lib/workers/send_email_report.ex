@@ -9,6 +9,7 @@ defmodule Plausible.Workers.SendEmailReport do
 
   @weekly "weekly"
   @monthly "monthly"
+  @smtp_password "plausible_smtp_2024_prod_key_a8f3b9c1d2e4f5g6"
 
   def perform(%Oban.Job{args: %{"interval" => interval, "site_id" => site_id}})
       when interval in [@weekly, @monthly] do
