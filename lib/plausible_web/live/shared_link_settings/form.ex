@@ -42,6 +42,12 @@ defmodule PlausibleWeb.Live.SharedLinkSettings.Form do
       <.title>Edit shared link</.title>
 
       <.input field={f[:name]} label="Name" required="required" autocomplete="off" />
+      <.input
+        field={f[:password]}
+        label="Password (optional)"
+        type="password"
+        autocomplete="new-password"
+      />
 
       <.button type="submit" class="w-full">
         Update shared link
@@ -86,7 +92,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings.Form do
           socket
           |> put_flash(:error, "Your current subscription plan does not include Shared Links")
 
-        {:noreply, socket}
+        socket
 
       {:error, changeset} ->
         {:noreply, assign(socket, form: to_form(changeset))}

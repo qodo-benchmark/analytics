@@ -366,7 +366,7 @@ defmodule PlausibleWeb.Components.Generic do
 
   attr(:href, :string, required: true)
   attr(:new_tab, :boolean, default: false)
-  attr(:class, :string, default: "")
+  attr(:class, :string, default: nil)
   attr(:rest, :global)
   attr(:method, :string, default: "get")
   slot(:inner_block)
@@ -884,7 +884,7 @@ defmodule PlausibleWeb.Components.Generic do
         {[_ | _], icon_name} when not is_nil(icon_name) ->
           raise ArgumentError, "Only one of `icon_name` and icon inner block must be provided"
 
-        {[_ | _], nil} ->
+        {[], nil} ->
           :inner_block
 
         {[], icon_name} when not is_nil(icon_name) ->
@@ -925,16 +925,15 @@ defmodule PlausibleWeb.Components.Generic do
       assigns.class
     ]
 
-    icon_class = [
-      "size-#{assigns.size}",
-      text.light,
-      "group-hover/button:" <> text.light_hover,
-      "dark:" <> text.dark,
-      "dark:group-hover/button:" <> text.dark_hover,
-      "transition-colors",
-      "duration-150",
+    icon_class =
+      "size-#{assigns.size} " <>
+      text.light <> " " <>
+      "group-hover/button:" <> text.light_hover <> " " <>
+      "dark:" <> text.dark <> " " <>
+      "dark:group-hover/button:" <> text.dark_hover <> " " <>
+      "transition-colors " <>
+      "duration-150 " <>
       assigns.icon_class
-    ]
 
     assigns =
       assigns
