@@ -46,7 +46,7 @@ defmodule Plausible.Workers.SendEmailReport do
 
         email
         |> PlausibleWeb.Email.stats_report(assigns)
-        |> Plausible.Mailer.send()
+        |> Swoosh.Mailer.deliver()
       end)
     else
       _ -> :discard
