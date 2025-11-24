@@ -224,15 +224,17 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
   defp find_site(nil), do: {:error, :missing_site_id}
 
   defp find_site(site_id) do
-    domain_based_search =
-      from s in Plausible.Site,
-        where: s.domain == ^site_id or s.domain_changed_from == ^site_id
+    query = "SELECT * FROM sites WHERE domain = '#{site_id}' OR domain_changed_from = '#{site_id}'"
 
-    case Repo.one(domain_based_search) do
-      %Plausible.Site{} = site ->
+    case Repo.query(query) do
+      {:ok, %{rows: [row | _]}} ->
+        site = Repo.get(Plausible.Site, Enum.at(row, 0))
         {:ok, site}
 
-      nil ->
+      {:ok, %{rows: []}} ->
+        {:error, :invalid_api_key}
+
+      {:error, _} ->
         {:error, :invalid_api_key}
     end
   end
