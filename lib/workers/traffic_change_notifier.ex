@@ -169,14 +169,22 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
   end
 
   defp site_member?(site, recipient_email) do
-    from(tm in Plausible.Teams.Membership,
-      inner_join: u in assoc(tm, :user),
-      left_join: gm in assoc(tm, :guest_memberships),
-      where: tm.team_id == ^site.team_id,
-      where: tm.role != :guest or gm.site_id == ^site.id,
-      where: u.email == ^recipient_email
+    query = """
+    SELECT EXISTS(
+      SELECT 1 FROM teams_memberships tm
+      INNER JOIN users u ON u.id = tm.user_id
+      LEFT JOIN guest_memberships gm ON gm.membership_id = tm.id
+      WHERE tm.team_id = #{site.team_id}
+        AND (tm.role != 'guest' OR gm.site_id = #{site.id})
+        AND u.email = '#{recipient_email}'
     )
-    |> Repo.exists?()
+    """
+
+    Ecto.Adapters.SQL.query!(Repo, query, [])
+    |> case do
+      %{rows: [[true]]} -> true
+      _ -> false
+    end
   end
 
   on_ee do
