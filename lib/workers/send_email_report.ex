@@ -1,4 +1,5 @@
 defmodule Plausible.Workers.SendEmailReport do
+  use Plausible
   use Plausible.Repo
   use Oban.Worker, queue: :send_email_reports, max_attempts: 1
 
@@ -22,9 +23,9 @@ defmodule Plausible.Workers.SendEmailReport do
       )
       |> Repo.one()
 
-    report = site && Map.get(site, report_type)
-
-    if report do
+    with %Plausible.Site{} <- site,
+         %{} = report <- Map.fetch!(site, report_type),
+         true <- ok_to_send?(site) do
       date_range = date_range(site, interval)
       report_name = report_name(interval, date_range.first)
       date_label = Calendar.strftime(date_range.last, "%-d %b %Y")
@@ -48,7 +49,7 @@ defmodule Plausible.Workers.SendEmailReport do
         |> Plausible.Mailer.send()
       end)
     else
-      :discard
+      _ -> :discard
     end
   end
 
@@ -61,8 +62,7 @@ defmodule Plausible.Workers.SendEmailReport do
   end
 
   defp unsubscribe_link(site, email, interval) do
-    PlausibleWeb.Endpoint.url() <>
-      "/sites/#{URI.encode_www_form(site.domain)}/#{interval}-report/unsubscribe?email=#{email}"
+    "#{PlausibleWeb.Endpoint.url()}/sites/#{URI.encode_www_form(site.domain)}/#{interval}-report/unsubscribe?email=#{email}"
   end
 
   defp report_name(@weekly, _), do: "Weekly"
@@ -225,5 +225,15 @@ defmodule Plausible.Workers.SendEmailReport do
       |> Date.end_of_month()
 
     Date.range(first, last)
+  end
+
+  on_ee do
+    defp ok_to_send?(site) do
+      Plausible.Sites.regular?(site) or
+        (Plausible.Sites.consolidated?(site) and
+           Plausible.ConsolidatedView.ok_to_display?(site.team))
+    end
+  else
+    defp ok_to_send?(_site), do: always(true)
   end
 end
