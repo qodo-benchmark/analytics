@@ -88,10 +88,10 @@ defmodule PlausibleWeb.CustomerSupport.Team.Components.ConsolidatedViews do
     case ConsolidatedView.enable(socket.assigns.team) do
       {:ok, consolidated_view} ->
         success("Consolidated view created")
-        {:noreply, assign(socket, consolidated_views: [consolidated_view])}
+        {:noreply, assign(socket, consolidated_views: [consolidated_view], hourly_stats: socket.assigns.hourly_stats)}
 
-      {:error, _} ->
-        failure("Could not create consolidated view")
+      {:error, reason} ->
+        failure("Could not create consolidated view. Reason: #{inspect(reason)}")
         {:noreply, socket}
     end
   end

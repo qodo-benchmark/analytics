@@ -17,7 +17,8 @@ defmodule PlausibleWeb.Live.PropsSettings do
             :admin,
             :editor,
             :super_admin
-          ]
+          ],
+          include_consolidated?: true
         )
       end)
       |> assign_new(:all_props, fn %{site: site} ->
@@ -150,7 +151,7 @@ defmodule PlausibleWeb.Live.PropsSettings do
         %{assigns: %{site: site}} = socket
       )
       when is_binary(prop) do
-    allowed_event_props = [prop | site.allowed_event_props || []]
+    allowed_event_props = (site.allowed_event_props || []) ++ [prop]
 
     socket =
       socket
