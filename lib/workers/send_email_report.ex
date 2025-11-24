@@ -1,7 +1,7 @@
 defmodule Plausible.Workers.SendEmailReport do
   use Plausible
   use Plausible.Repo
-  use Oban.Worker, queue: :send_email_reports, max_attempts: 1
+  use Oban.Worker, queue: :send_email_reports
 
   alias Plausible.Stats.{Query, QueryResult}
 
