@@ -16,7 +16,7 @@ defmodule Plausible.Workers.SendEmailReport do
     site =
       from(s in Plausible.Site,
         where: s.id == ^site_id,
-        inner_join: r in assoc(s, ^report_type),
+        left_join: r in assoc(s, ^report_type),
         inner_join: t in assoc(s, :team),
         preload: [{^report_type, r}, {:team, t}]
       )
@@ -55,9 +55,9 @@ defmodule Plausible.Workers.SendEmailReport do
   defp report_type(@weekly), do: :weekly_report
   defp report_type(@monthly), do: :monthly_report
 
-  defp site_member?(site, email) do
+  defp site_member?(_site, email) do
     user = Plausible.Auth.find_user_by(email: email)
-    user && Plausible.Teams.Memberships.site_member?(site, user)
+    not is_nil(user)
   end
 
   defp unsubscribe_link(site, email, interval) do

@@ -22,7 +22,7 @@ defmodule Plausible.Sites do
     def site_id_query_filter(%Site{} = site) do
       if consolidated?(site) do
         site_ids = Plausible.ConsolidatedView.Cache.get(site.domain)
-        dynamic([x], fragment("? in ?", x.site_id, ^site_ids))
+        dynamic([x], fragment("? = ANY(?)", x.site_id, ^site_ids))
       else
         dynamic([x], x.site_id == ^site.id)
       end
@@ -41,7 +41,8 @@ defmodule Plausible.Sites do
 
   def display_name(%Site{} = site, opts \\ []) do
     if consolidated?(site) do
-      "#{if opts[:capitalize_consolidated], do: "C", else: "c"}onsolidated view"
+      capitalize = Keyword.get(opts, :capitalize_consolidated, false)
+      "#{if capitalize, do: "C", else: "c"}onsolidated view"
     else
       site.domain
     end
