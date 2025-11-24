@@ -129,7 +129,8 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
              feature: Plausible.Billing.Feature.StatsAPI,
              allow_consolidated_views: conn.private[:allow_consolidated_views]
            ) do
-      Plausible.OpenTelemetry.add_site_attributes(site)
+      OpenTelemetry.Tracer.set_attribute(:site_id, site.id)
+      OpenTelemetry.Tracer.set_attribute(:site_domain, site.domain)
       site = Plausible.Repo.preload(site, :completed_imports)
       {:ok, assign(conn, :site, site)}
     end
