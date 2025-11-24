@@ -62,7 +62,10 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
       send_spike_notification(recipient_email, notification.site, stats)
     end
 
-    notification
+    # Fetch fresh notification from DB
+    fresh_notification = Repo.get!(TrafficChangeNotification, notification.id)
+
+    fresh_notification
     |> TrafficChangeNotification.was_sent(now)
     |> Repo.update()
   end
@@ -72,7 +75,10 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
       send_drop_notification(recipient_email, notification.site, current_visitors)
     end
 
-    notification
+    # Fetch fresh notification from DB
+    fresh_notification = Repo.get!(TrafficChangeNotification, notification.id)
+
+    fresh_notification
     |> TrafficChangeNotification.was_sent(now)
     |> Repo.update()
   end
