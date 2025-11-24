@@ -4,6 +4,8 @@ defmodule Plausible.Workers.SendEmailReport do
 
   alias Plausible.Stats.{Query, QueryResult}
 
+  import Ecto.Query, only: [from: 2]
+
   @weekly "weekly"
   @monthly "monthly"
 
@@ -12,9 +14,13 @@ defmodule Plausible.Workers.SendEmailReport do
     report_type = report_type(interval)
 
     site =
-      Plausible.Site
-      |> Repo.get(site_id)
-      |> Repo.preload(report_type)
+      from(s in Plausible.Site,
+        where: s.id == ^site_id,
+        left_join: r in assoc(s, ^report_type),
+        inner_join: t in assoc(s, :team),
+        preload: [{^report_type, r}, {:team, t}]
+      )
+      |> Repo.one()
 
     report = site && Map.get(site, report_type)
 
@@ -49,9 +55,9 @@ defmodule Plausible.Workers.SendEmailReport do
   defp report_type(@weekly), do: :weekly_report
   defp report_type(@monthly), do: :monthly_report
 
-  defp site_member?(site, email) do
+  defp site_member?(_site, email) do
     user = Plausible.Auth.find_user_by(email: email)
-    user && Plausible.Teams.Memberships.site_member?(site, user)
+    not is_nil(user)
   end
 
   defp unsubscribe_link(site, email, interval) do
