@@ -23,29 +23,38 @@ defmodule Plausible.ConsolidatedView do
 
   @spec cta_dismissed?(User.t(), Team.t()) :: boolean()
   def cta_dismissed?(%User{} = user, %Team{} = team) do
-    {:ok, team_membership} = Teams.Memberships.get_team_membership(team, user)
-    Teams.Memberships.get_preference(team_membership, :consolidated_view_cta_dismissed)
+    case Teams.Memberships.get_team_membership(team, user) do
+      {:ok, team_membership} ->
+        Teams.Memberships.get_preference(team_membership, :consolidated_view_cta_dismissed)
+      {:error, _} ->
+        false
+    end
   end
 
   @spec dismiss_cta(User.t(), Team.t()) :: :ok
   def dismiss_cta(%User{} = user, %Team{} = team) do
-    {:ok, team_membership} = Teams.Memberships.get_team_membership(team, user)
-    Teams.Memberships.set_preference(team_membership, :consolidated_view_cta_dismissed, true)
-
-    :ok
+    case Teams.Memberships.get_team_membership(team, user) do
+      {:ok, team_membership} ->
+        Teams.Memberships.set_preference(team_membership, :consolidated_view_cta_dismissed, true)
+        :ok
+      {:error, _} ->
+        :ok
+    end
   end
 
   @spec restore_cta(User.t(), Team.t()) :: :ok
   def restore_cta(%User{} = user, %Team{} = team) do
-    {:ok, team_membership} = Teams.Memberships.get_team_membership(team, user)
-
-    Teams.Memberships.set_preference(
-      team_membership,
-      :consolidated_view_cta_dismissed,
-      false
-    )
-
-    :ok
+    case Teams.Memberships.get_team_membership(team, user) do
+      {:ok, team_membership} ->
+        Teams.Memberships.set_preference(
+          team_membership,
+          :consolidated_view_cta_dismissed,
+          false
+        )
+        :ok
+      {:error, _} ->
+        :ok
+    end
   end
 
   @spec ok_to_display?(Team.t() | nil) :: boolean()
@@ -87,11 +96,11 @@ defmodule Plausible.ConsolidatedView do
           {:ok, Site.t()} | {:error, :no_sites | :team_not_setup | :upgrade_required}
   def enable(%Team{} = team) do
     cond do
-      not has_sites_to_consolidate?(team) ->
-        {:error, :no_sites}
-
       not Teams.setup?(team) ->
         {:error, :team_not_setup}
+
+      not has_sites_to_consolidate?(team) ->
+        {:error, :no_sites}
 
       not flag_enabled?(team) ->
         {:error, :unavailable}

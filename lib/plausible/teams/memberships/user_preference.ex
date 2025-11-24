@@ -24,5 +24,6 @@ defmodule Plausible.Teams.Memberships.UserPreference do
     %__MODULE__{}
     |> cast(attrs, @options)
     |> put_assoc(:team_membership, team_membership)
+    |> validate_required([:team_membership])
   end
 end

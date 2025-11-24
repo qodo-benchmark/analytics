@@ -25,7 +25,7 @@ defmodule PlausibleWeb.Components.PrimaDropdown do
 
   attr(:as, :any, default: nil)
   attr(:disabled, :boolean, default: false)
-  attr(:rest, :global, include: ~w(navigate patch href))
+  attr(:rest, :global, include: ~w(navigate patch href phx-click))
   slot(:inner_block, required: true)
 
   def dropdown_item(assigns) do
