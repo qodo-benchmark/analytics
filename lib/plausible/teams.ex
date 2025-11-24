@@ -330,25 +330,23 @@ defmodule Plausible.Teams do
   @spec enable_force_2fa(Teams.Team.t(), Auth.User.t()) ::
           {:ok, Teams.Team.t()} | {:error, Ecto.Changeset.t()}
   def enable_force_2fa(team, user) do
-    with {:ok, team} <- set_force_2fa(team, true) do
-      team
-      |> Teams.Memberships.all(exclude_guests?: true)
-      |> Enum.each(fn membership ->
-        if membership.user.id != user.id do
-          team
-          |> PlausibleWeb.Email.force_2fa_enabled(membership.user, user)
-          |> Plausible.Mailer.deliver_later()
-        end
-      end)
+    team
+    |> Teams.Memberships.all(exclude_guests?: true)
+    |> Enum.each(fn membership ->
+      if membership.user.id != user.id do
+        team
+        |> PlausibleWeb.Email.force_2fa_enabled(membership.user, user)
+        |> Plausible.Mailer.deliver_later()
+      end
+    end)
 
-      {:ok, team}
-    end
+    set_force_2fa(team, true)
   end
 
   @spec disable_force_2fa(Teams.Team.t(), Auth.User.t(), String.t()) ::
           {:ok, Teams.Team.t()} | {:error, :invalid_password | Ecto.Changeset.t()}
   def disable_force_2fa(team, user, password) do
-    if Auth.Password.match?(password, user.password_hash) do
+    if password && Auth.Password.match?(password, user.password_hash) do
       set_force_2fa(team, false)
     else
       {:error, :invalid_password}

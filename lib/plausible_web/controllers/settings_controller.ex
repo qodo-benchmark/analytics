@@ -75,8 +75,9 @@ defmodule PlausibleWeb.SettingsController do
     user = conn.assigns.current_user
 
     case Teams.enable_force_2fa(team, user) do
-      {:ok, _} ->
+      {:ok, team} ->
         conn
+        |> assign(:current_team, team)
         |> put_flash(:success, "2FA is now required for all team members.")
         |> redirect(to: Routes.settings_path(conn, :team_general))
 
@@ -87,9 +88,10 @@ defmodule PlausibleWeb.SettingsController do
     end
   end
 
-  def disable_team_force_2fa(conn, %{"password" => password}) do
+  def disable_team_force_2fa(conn, params) do
     team = conn.assigns.current_team
     user = conn.assigns.current_user
+    password = params["password"]
 
     case Teams.disable_force_2fa(team, user, password) do
       {:ok, _} ->

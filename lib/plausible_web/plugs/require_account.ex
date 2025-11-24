@@ -77,6 +77,6 @@ defmodule PlausibleWeb.RequireAccountPlug do
   defp must_enable_2fa?(user, team) when is_nil(user) or is_nil(team), do: false
 
   defp must_enable_2fa?(user, team) do
-    not Plausible.Auth.TOTP.enabled?(user) and Plausible.Teams.force_2fa_enabled?(team)
+    not Plausible.Auth.TOTP.enabled?(user) && Plausible.Teams.force_2fa_enabled?(team)
   end
 end

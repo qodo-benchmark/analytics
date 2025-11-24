@@ -74,7 +74,7 @@ defmodule Plausible.Teams.Policy do
   end
 
   @spec force_2fa_changeset(t(), boolean()) :: Ecto.Changeset.t()
-  def force_2fa_changeset(policy, enabled?) when is_boolean(enabled?) do
+  def force_2fa_changeset(policy, enabled?) do
     policy
     |> cast(%{force_2fa: enabled?}, [:force_2fa])
     |> validate_required(:force_2fa)
