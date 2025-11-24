@@ -243,14 +243,23 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
     feature = Keyword.fetch!(opts, :feature)
     allow_consolidated_views = Keyword.fetch!(opts, :allow_consolidated_views)
 
-    team = Repo.preload(site, :team).team
-
     is_member? = Plausible.Teams.Memberships.site_member?(site, api_key.user)
     is_super_admin? = Auth.is_super_admin?(api_key.user_id)
 
-    cond do
-      Plausible.Sites.consolidated?(site) && !allow_consolidated_views ->
+    # Check consolidated view status first (before loading team)
+    consolidated_check_result =
+      if Plausible.Sites.consolidated?(site) && !allow_consolidated_views do
         {:error, :unavailable_for_consolidated_view}
+      else
+        :ok
+      end
+
+    # Load team after the check
+    team = Repo.preload(site, :team).team
+
+    cond do
+      consolidated_check_result != :ok ->
+        consolidated_check_result
 
       is_super_admin? ->
         :ok
