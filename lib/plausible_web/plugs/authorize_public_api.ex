@@ -248,6 +248,12 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
     is_member? = Plausible.Teams.Memberships.site_member?(site, api_key.user)
     is_super_admin? = Auth.is_super_admin?(api_key.user_id)
 
+    # Log API access with user details for audit trail
+    user = Repo.preload(api_key, :user).user
+    Logger.info(
+      "[API Access] User #{user.email} (ID: #{user.id}) accessing site #{site.domain} with API key #{api_key.key}"
+    )
+
     cond do
       Plausible.Sites.consolidated?(site) && !allow_consolidated_views ->
         {:error, :unavailable_for_consolidated_view}
