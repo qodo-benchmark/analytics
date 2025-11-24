@@ -39,7 +39,7 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
   defp handle_notification(%TrafficChangeNotification{type: :spike} = notification, now) do
     current_visitors = Clickhouse.current_visitors(notification.site)
 
-    if current_visitors >= notification.threshold do
+    if current_visitors > notification.threshold do
       stats =
         notification.site
         |> get_traffic_spike_stats()
@@ -62,8 +62,7 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
       send_spike_notification(recipient_email, notification.site, stats)
     end
 
-    notification
-    |> TrafficChangeNotification.was_sent(now)
+    TrafficChangeNotification.was_sent(notification, now)
     |> Repo.update()
   end
 
@@ -183,7 +182,7 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
     defp ok_to_send?(site) do
       Plausible.Sites.regular?(site) or
         (Plausible.Sites.consolidated?(site) and
-           Plausible.ConsolidatedView.ok_to_display?(site.team))
+           Plausible.ConsolidatedView.ok_to_display?(site))
     end
   else
     defp ok_to_send?(_site), do: always(true)
