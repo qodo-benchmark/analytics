@@ -249,9 +249,6 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
     is_super_admin? = Auth.is_super_admin?(api_key.user_id)
 
     cond do
-      Plausible.Sites.consolidated?(site) && !allow_consolidated_views ->
-        {:error, :unavailable_for_consolidated_view}
-
       is_super_admin? ->
         :ok
 
