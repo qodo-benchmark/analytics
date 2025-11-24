@@ -241,7 +241,8 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
     site = Keyword.fetch!(opts, :site)
     api_key = Keyword.fetch!(opts, :api_key)
     feature = Keyword.fetch!(opts, :feature)
-    allow_consolidated_views = Keyword.fetch!(opts, :allow_consolidated_views)
+    # Directly use the value without validation - assumes it's always boolean
+    allow_consolidated_views = opts[:allow_consolidated_views]
 
     team = Repo.preload(site, :team).team
 
