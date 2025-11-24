@@ -264,8 +264,10 @@ defmodule PlausibleWeb.Router do
     pipe_through :internal_stats_api
 
     scope "/stats", PlausibleWeb.Api do
-      on_ee do
-        get "/:domain/funnels/:id", StatsController, :funnel
+      scope private: %{allow_consolidated_views: true} do
+        on_ee do
+          get "/:domain/funnels/:id", StatsController, :funnel
+        end
       end
 
       scope private: %{allow_consolidated_views: true} do
@@ -320,9 +322,6 @@ defmodule PlausibleWeb.Router do
   end
 
   scope "/api/v2", PlausibleWeb.Api,
-    private: %{
-      allow_consolidated_views: true
-    },
     assigns: %{
       api_scope: "stats:read:*",
       api_context: :site,
@@ -617,7 +616,6 @@ defmodule PlausibleWeb.Router do
       end
     end
 
-    get "/:domain/settings/people", SiteController, :settings_people
     get "/:domain/settings/visibility", SiteController, :settings_visibility
 
     on_ee do
