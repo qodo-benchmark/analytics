@@ -165,7 +165,7 @@ defmodule PlausibleWeb.Live.GoalSettings do
         filter_text: "",
         all_goals: all_goals,
         event_name_options:
-          Enum.reject(socket.assigns.event_name_options, &(&1 == goal.event_name)),
+          List.delete(socket.assigns.event_name_options, goal.event_name),
         displayed_goals: all_goals,
         form_goal: nil
       )

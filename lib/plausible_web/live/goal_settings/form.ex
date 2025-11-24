@@ -622,9 +622,9 @@ defmodule PlausibleWeb.Live.GoalSettings.Form do
   end
 
   on_ee do
-    defp editing_non_revenue_goal?(%{goal: nil} = _assigns), do: false
+    defp editing_non_revenue_goal?(%{goal: nil}), do: false
 
-    defp editing_non_revenue_goal?(%{goal: goal} = _assigns) do
+    defp editing_non_revenue_goal?(%{goal: goal}) do
       not Plausible.Goal.Revenue.revenue?(goal)
     end
   else

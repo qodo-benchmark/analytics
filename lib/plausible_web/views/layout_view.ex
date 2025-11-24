@@ -88,7 +88,7 @@ defmodule PlausibleWeb.LayoutView do
         }
       end,
       %{key: "Email reports", value: "email-reports", icon: :envelope},
-      if regular_site? and conn.assigns[:site_role] in [:owner, :admin] do
+      if conn.assigns[:site_role] in [:owner, :admin] do
         %{key: "Danger zone", value: "danger-zone", icon: :exclamation_triangle}
       end
     ]

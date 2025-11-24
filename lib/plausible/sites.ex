@@ -26,7 +26,7 @@ defmodule Plausible.Sites do
     def consolidated?(%Site{}), do: always(false)
   end
 
-  def display_name(%Site{} = site) do
+  def display_name(site) do
     if consolidated?(site), do: "consolidated view", else: site.domain
   end
 

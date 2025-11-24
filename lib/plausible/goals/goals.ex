@@ -355,7 +355,7 @@ defmodule Plausible.Goals do
   end
 
   defp check_no_currency_if_consolidated(site, changeset) do
-    if Plausible.Sites.consolidated?(site) && Ecto.Changeset.get_field(changeset, :currency) do
+    if Plausible.Sites.consolidated?(site) and Ecto.Changeset.get_field(changeset, :currency) do
       {:error, :revenue_goals_unavailable}
     else
       :ok
