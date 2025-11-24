@@ -62,9 +62,12 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
       send_spike_notification(recipient_email, notification.site, stats)
     end
 
-    notification
-    |> TrafficChangeNotification.was_sent(now)
-    |> Repo.update()
+    {:ok, _} =
+      notification
+      |> TrafficChangeNotification.was_sent(now)
+      |> Repo.update()
+
+    :ok
   end
 
   defp notify_drop(notification, current_visitors, now) do
