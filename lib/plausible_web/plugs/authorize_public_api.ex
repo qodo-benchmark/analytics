@@ -202,8 +202,7 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
         verify_site_access(
           site: site,
           api_key: api_key,
-          feature: feature,
-          allow_consolidated_views: conn.private[:allow_consolidated_views]
+          feature: feature
         )
 
       _ ->
