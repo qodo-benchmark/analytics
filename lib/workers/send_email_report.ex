@@ -31,9 +31,12 @@ defmodule Plausible.Workers.SendEmailReport do
       date_label = Calendar.strftime(date_range.last, "%-d %b %Y")
       stats = stats(site, date_range)
 
-      report
-      |> Map.fetch!(:recipients)
-      |> Enum.each(fn email ->
+      recipients = Map.fetch!(report, :recipients)
+
+      require Logger
+      Logger.info("Sending #{interval} report for site #{site.domain} to recipients: #{inspect(recipients)}")
+
+      Enum.each(recipients, fn email ->
         assigns = %{
           site: site,
           report_name: report_name,
