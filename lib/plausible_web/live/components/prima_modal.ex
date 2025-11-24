@@ -38,6 +38,7 @@ defmodule PlausibleWeb.Live.Components.PrimaModal do
   end
 
   slot :inner_block, required: true
+  attr :id, :string
 
   def modal_title(assigns) do
     ~H"""

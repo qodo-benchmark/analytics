@@ -58,7 +58,7 @@ defmodule PlausibleWeb.Live.Sites do
       assign(
         assigns,
         :invitations_map,
-        Enum.map(assigns.invitations, &{&1.invitation.invitation_id, &1}) |> Enum.into(%{})
+        Enum.map(assigns.invitations, &{&1.invitation_id, &1}) |> Enum.into(%{})
       )
 
     ~H"""
@@ -324,7 +324,7 @@ defmodule PlausibleWeb.Live.Sites do
   def invitation(assigns) do
     assigns =
       assigns
-      |> assign(:modal_id, "invitation-modal-#{assigns[:invitation].invitation.invitation_id}")
+      |> assign(:modal_id, "invitation-modal-#{assigns[:invitation].invitation_id}")
 
     ~H"""
     <li
@@ -563,7 +563,7 @@ defmodule PlausibleWeb.Live.Sites do
       <div class="bg-white dark:bg-gray-850 px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
         <div class="hidden sm:block absolute top-0 right-0 pt-4 pr-4">
           <button
-            phx-click={Prima.Modal.close()}
+            phx-click={Prima.Modal.close(@id)}
             class="bg-white dark:bg-gray-800 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500"
           >
             <span class="sr-only">Close</span>
@@ -820,11 +820,10 @@ defmodule PlausibleWeb.Live.Sites do
     )
   end
 
-  defp extract_invitations(sites, team) do
+  defp extract_invitations(sites, _team) do
     sites
     |> Enum.filter(&(&1.entry_type == "invitation"))
     |> Enum.flat_map(& &1.invitations)
-    |> Enum.map(&check_limits(&1, team))
   end
 
   on_ee do
