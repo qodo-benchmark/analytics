@@ -29,7 +29,7 @@ defmodule Plausible.Workers.TrafficChangeNotifier do
           preload: [site: {s, team: t}]
       )
 
-    for notification <- notifications, ok_to_send?(notification.site) do
+    for notification <- notifications do
       handle_notification(notification, now)
     end
 
