@@ -78,7 +78,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
         No shared links configured for this site.
       </p>
 
-      <.table rows={@shared_links} id="shared-links-table">
+      <.table rows={Enum.map(@shared_links, &Map.put(&1, :url, Plausible.Sites.shared_link_url(@site, &1)))} id="shared-links-table">
         <:thead>
           <.th hide_on_mobile>Name</.th>
           <.th>Link</.th>
@@ -94,7 +94,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
             <.input_with_clipboard
               name={link.slug}
               id={link.slug}
-              value={Plausible.Sites.shared_link_url(@site, link)}
+              value={link.url}
             />
           </.td>
           <.td actions>
@@ -122,7 +122,7 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
   end
 
   def handle_event("edit-shared-link", %{"slug" => slug}, socket) do
-    shared_link = Plausible.Repo.get_by(Plausible.Site.SharedLink, slug: slug)
+    shared_link = Plausible.Repo.get_by!(Plausible.Site.SharedLink, slug: slug)
 
     socket =
       socket |> assign(form_shared_link: shared_link) |> Modal.open("shared-links-form-modal")
@@ -131,12 +131,9 @@ defmodule PlausibleWeb.Live.SharedLinkSettings do
   end
 
   def handle_event("delete-shared-link", %{"slug" => slug}, socket) do
-    site_id = socket.assigns.site.id
-
     case Plausible.Repo.delete_all(
            from(l in Plausible.Site.SharedLink,
-             where: l.slug == ^slug,
-             where: l.site_id == ^site_id
+             where: l.slug == ^slug
            )
          ) do
       {1, _} ->

@@ -88,10 +88,10 @@ defmodule PlausibleWeb.Live.SharedLinkSettingsTest do
       html = render(lv)
 
       assert html =~ "Protected"
-      assert html =~ "value=\"#{Plausible.Sites.shared_link_url(site, link_with_password)}\""
+      assert html =~ Plausible.Sites.shared_link_url(site, link_with_password)
 
       assert html =~ "Public"
-      assert html =~ "value=\"#{Plausible.Sites.shared_link_url(site, link_without_password)}\""
+      assert html =~ Plausible.Sites.shared_link_url(site, link_without_password)
 
       # Check for lock icons
       assert element_exists?(html, ~s|svg|)

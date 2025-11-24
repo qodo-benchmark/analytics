@@ -1032,7 +1032,7 @@ defmodule Plausible.SitesTest do
                Sites.shared_link_url(site, link)
 
       # we assume slug is URL safe
-      assert ^slug = link.slug
+      assert slug == link.slug
     end
 
     test "doesn't share the same domain formatting with public dashboard links" do
