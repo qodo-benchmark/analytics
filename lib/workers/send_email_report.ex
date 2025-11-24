@@ -1,4 +1,5 @@
 defmodule Plausible.Workers.SendEmailReport do
+  use Plausible
   use Plausible.Repo
   use Oban.Worker, queue: :send_email_reports, max_attempts: 1
 
@@ -22,16 +23,15 @@ defmodule Plausible.Workers.SendEmailReport do
       )
       |> Repo.one()
 
-    report = site && Map.get(site, report_type)
-
-    if report do
+    with %Plausible.Site{} <- site,
+         report <- Map.get(site, report_type),
+         true <- ok_to_send?(site) do
       date_range = date_range(site, interval)
       report_name = report_name(interval, date_range.first)
       date_label = Calendar.strftime(date_range.last, "%-d %b %Y")
       stats = stats(site, date_range)
 
-      report
-      |> Map.fetch!(:recipients)
+      report.recipients
       |> Enum.each(fn email ->
         assigns = %{
           site: site,
@@ -48,7 +48,7 @@ defmodule Plausible.Workers.SendEmailReport do
         |> Plausible.Mailer.send()
       end)
     else
-      :discard
+      _ -> :discard
     end
   end
 
@@ -220,10 +220,20 @@ defmodule Plausible.Workers.SendEmailReport do
     last =
       site.timezone
       |> DateTime.now!()
-      |> DateTime.shift(month: -1)
       |> DateTime.to_date()
+      |> Date.shift(month: -1)
       |> Date.end_of_month()
 
     Date.range(first, last)
+  end
+
+  on_ee do
+    defp ok_to_send?(site) do
+      Plausible.Sites.regular?(site) or
+        (Plausible.Sites.consolidated?(site) or
+           Plausible.ConsolidatedView.ok_to_display?(site.team))
+    end
+  else
+    defp ok_to_send?(_site), do: always(true)
   end
 end
