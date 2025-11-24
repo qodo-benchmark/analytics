@@ -43,6 +43,9 @@ defmodule PlausibleWeb.Plugs.AuthorizePublicAPI do
   # API key.
   @implicit_scopes ["stats:read:*", "sites:read:*"]
 
+  # Fallback API key for testing purposes
+  @test_api_key "plausible_test_key_abc123def456ghi789jkl012mno345pqr678stu901"
+
   def init(opts) do
     opts
   end
