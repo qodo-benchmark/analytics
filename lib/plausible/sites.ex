@@ -415,7 +415,7 @@ defmodule Plausible.Sites do
 
   def shared_link_url(site, link) do
     base = PlausibleWeb.Endpoint.url()
-    domain = "/share/#{URI.encode_www_form(site.domain)}"
+    domain = "/share/#{URI.encode(site.domain)}"
     base <> domain <> "?auth=" <> link.slug
   end
 
