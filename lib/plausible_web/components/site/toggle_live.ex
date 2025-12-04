@@ -79,7 +79,7 @@ defmodule PlausibleWeb.Components.Site.Feature.ToggleLive do
         send(self(), {:feature_toggled, message, updated_site})
 
         socket =
-          assign(socket, site: updated_site, current_setting: feature_mod.enabled?(updated_site))
+          assign(socket, site: updated_site, current_setting: new_setting)
 
         {:noreply, socket}
 

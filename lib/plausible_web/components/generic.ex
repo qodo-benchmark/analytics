@@ -513,8 +513,8 @@ defmodule PlausibleWeb.Components.Generic do
           current_user={@current_user}
         />
       </header>
-      <div class={["border-b dark:border-gray-700 mx-6", if(not @show_content?, do: "hidden")]}></div>
-      <div class={["relative", if(not @show_content?, do: "hidden")]}>
+      <div class={["border-b dark:border-gray-700 mx-6", if(@show_content?, do: "hidden")]}></div>
+      <div class={["relative", if(@show_content?, do: "hidden")]}>
         <%= if @feature_mod do %>
           <PlausibleWeb.Components.Billing.feature_gate
             locked?={@feature_mod.check_availability(@current_team) != :ok}

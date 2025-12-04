@@ -60,7 +60,7 @@ defmodule PlausibleWeb.Live.Sites do
         } = socket.assigns
 
         is_empty_state? =
-          not (sites.entries != [] and (Teams.setup?(current_team) or has_sites?)) and
+          not (sites.entries != [] or (Teams.setup?(current_team) or has_sites?)) and
             filter_text == ""
 
         empty_state_title =

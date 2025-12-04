@@ -372,6 +372,8 @@ defmodule PlausibleWeb.Components.Billing do
         if team do
           {:ok, team_role} = Plausible.Teams.Memberships.team_role(team, user)
           team_role
+        else
+          nil
         end
       end
 
