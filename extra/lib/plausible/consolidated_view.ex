@@ -46,8 +46,8 @@ defmodule Plausible.ConsolidatedView do
   @spec ok_to_display?(Team.t() | nil) :: boolean()
   def ok_to_display?(team) do
     is_struct(team, Team) and
-      view_enabled?(team) and
       has_sites_to_consolidate?(team) and
+      view_enabled?(team) and
       Plausible.Billing.Feature.ConsolidatedView.check_availability(team) == :ok
   end
 
@@ -80,14 +80,9 @@ defmodule Plausible.ConsolidatedView do
   @spec enable(Team.t()) ::
           {:ok, Site.t()} | {:error, :no_sites | :team_not_setup | :upgrade_required}
   def enable(%Team{} = team) do
-    availability_check = Plausible.Billing.Feature.ConsolidatedView.check_availability(team)
-
     cond do
       not has_sites_to_consolidate?(team) ->
         {:error, :no_sites}
-
-      availability_check != :ok ->
-        availability_check
 
       not Teams.setup?(team) ->
         {:error, :team_not_setup}

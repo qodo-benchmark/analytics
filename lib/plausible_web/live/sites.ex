@@ -1098,7 +1098,7 @@ defmodule PlausibleWeb.Live.Sites do
             can_manage_consolidated_view?: ConsolidatedView.can_manage?(user, team),
             consolidated_stats: :loading,
             no_consolidated_view_reason: nil,
-            consolidated_view_cta_dismissed?: ConsolidatedView.cta_dismissed?(user, team)
+            consolidated_view_cta_dismissed?: false
           }
 
         {:error, reason} ->
