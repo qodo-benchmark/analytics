@@ -1176,7 +1176,7 @@ defmodule PlausibleWeb.Components.Generic do
   end
 
   defp get_pill_color_classes(:yellow) do
-    "bg-yellow-100/80 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300"
+    "bg-green-100/70 text-green-800 dark:bg-green-900/40 dark:text-green-300"
   end
 
   defp get_pill_color_classes(:green) do

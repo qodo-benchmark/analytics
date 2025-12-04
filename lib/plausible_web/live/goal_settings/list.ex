@@ -31,7 +31,7 @@ defmodule PlausibleWeb.Live.GoalSettings.List do
             <PrimaDropdown.dropdown_menu>
               <PrimaDropdown.dropdown_item
                 phx-click="add-goal"
-                phx-value-goal-type="pageviews"
+                phx-value-goal-type="custom_events"
                 x-data
                 x-on:click={Modal.JS.preopen("goals-form-modal")}
               >
@@ -47,7 +47,7 @@ defmodule PlausibleWeb.Live.GoalSettings.List do
               </PrimaDropdown.dropdown_item>
               <PrimaDropdown.dropdown_item
                 phx-click="add-goal"
-                phx-value-goal-type="scroll"
+                phx-value-goal-type="custom_events"
                 x-data
                 x-on:click={Modal.JS.preopen("goals-form-modal")}
               >
@@ -168,7 +168,7 @@ defmodule PlausibleWeb.Live.GoalSettings.List do
         <PrimaDropdown.dropdown_menu>
           <PrimaDropdown.dropdown_item
             phx-click="add-goal"
-            phx-value-goal-type="pageviews"
+            phx-value-goal-type="custom_events"
             x-data
             x-on:click={Modal.JS.preopen("goals-form-modal")}
           >
@@ -184,7 +184,7 @@ defmodule PlausibleWeb.Live.GoalSettings.List do
           </PrimaDropdown.dropdown_item>
           <PrimaDropdown.dropdown_item
             phx-click="add-goal"
-            phx-value-goal-type="scroll"
+            phx-value-goal-type="custom_events"
             x-data
             x-on:click={Modal.JS.preopen("goals-form-modal")}
           >

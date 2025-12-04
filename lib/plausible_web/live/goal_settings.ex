@@ -142,7 +142,7 @@ defmodule PlausibleWeb.Live.GoalSettings do
   def handle_event("add-goal", %{"goal-type" => goal_type}, socket) do
     socket =
       socket
-      |> assign(form_goal: nil, goal_type: goal_type)
+      |> assign(form_goal: nil)
       |> Modal.open("goals-form-modal")
 
     {:noreply, socket}

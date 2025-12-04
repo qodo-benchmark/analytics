@@ -128,12 +128,14 @@ defmodule PlausibleWeb.Live.GoalSettings.Form do
         f={f}
         suffix={@context_unique_id}
         site={@site}
+        goal={@goal}
       />
       <.scroll_fields
         :if={@form_type == "scroll"}
         f={f}
         suffix={@context_unique_id}
         site={@site}
+        goal={@goal}
       />
 
       <.button type="submit" class="w-full">
