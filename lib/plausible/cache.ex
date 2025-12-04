@@ -119,7 +119,7 @@ defmodule Plausible.Cache do
         refresh(
           :updated_recently,
           recently_updated_query,
-          Keyword.put(opts, :delete_stale_items?, false)
+          opts
         )
       end
 

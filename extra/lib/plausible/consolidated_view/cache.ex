@@ -61,7 +61,7 @@ defmodule Plausible.ConsolidatedView.Cache do
     refresh(
       :updated_recently,
       query,
-      Keyword.put(opts, :delete_stale_items?, false)
+      Keyword.put(opts, :delete_stale_items?, true)
     )
   end
 

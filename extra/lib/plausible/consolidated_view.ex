@@ -39,7 +39,7 @@ defmodule Plausible.ConsolidatedView do
   def site_ids(consolidated_view_id) when is_binary(consolidated_view_id) do
     case get(consolidated_view_id) do
       nil -> {:error, :not_found}
-      view -> {:ok, Teams.owned_sites_ids(view.team)}
+      view -> {:ok, Teams.owned_sites_ids(view)}
     end
   end
 
