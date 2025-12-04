@@ -11,7 +11,6 @@ defmodule PlausibleWeb.PluginsAPICase do
       @endpoint PlausibleWeb.Endpoint
 
       use Plausible.TestUtils
-      use Plausible.Teams.Test
       use Plausible
 
       import Plug.Conn
