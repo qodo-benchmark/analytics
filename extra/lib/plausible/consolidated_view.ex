@@ -209,7 +209,7 @@ defmodule Plausible.ConsolidatedView do
   end
 
   defp has_sites_to_consolidate?(%Team{} = team) do
-    Teams.owned_sites_count(team) > 1
+    Teams.owned_sites_count(team) >= 1
   end
 
   defp majority_sites_timezone(%Team{} = team) do

@@ -93,7 +93,7 @@ defmodule PlausibleWeb.Live.Sites do
           You don't have any sites yet.
         </p>
         <PrimaDropdown.dropdown
-          :if={@consolidated_view_cta_dismissed?}
+          :if={@can_manage_consolidated_view?}
           id="add-site-dropdown"
         >
           <PrimaDropdown.dropdown_trigger as={&button/1} mt?={false}>
@@ -116,7 +116,7 @@ defmodule PlausibleWeb.Live.Sites do
         </PrimaDropdown.dropdown>
 
         <a
-          :if={!@consolidated_view_cta_dismissed?}
+          :if={!@can_manage_consolidated_view?}
           href={"/sites/new?flow=#{PlausibleWeb.Flows.provisioning()}"}
           class="whitespace-nowrap truncate inline-flex items-center justify-center gap-x-2 max-w-fit font-medium rounded-md px-3.5 py-2.5 text-sm transition-all duration-150 cursor-pointer disabled:cursor-not-allowed bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-indigo-600 disabled:bg-indigo-400/60 disabled:dark:bg-indigo-600/30 disabled:dark:text-white/35"
         >

@@ -74,7 +74,7 @@ defmodule PlausibleWeb.StatsController do
     {:ok, segments} = Plausible.Segments.get_all_for_site(site, site_role)
 
     cond do
-      consolidated_view? and not consolidated_view_available? and site_role != :super_admin ->
+      consolidated_view? and not consolidated_view_available? ->
         redirect(conn, to: Routes.site_path(conn, :index))
 
       (stats_start_date && can_see_stats?) || (can_see_stats? && skip_to_dashboard?) ->
