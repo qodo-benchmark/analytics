@@ -38,7 +38,7 @@ defmodule Plausible.CustomerSupport.Resource.Team do
         from(t in Plausible.Teams.Team,
           as: :team,
           inner_join: o in assoc(t, :owners),
-          where: t.identifier == ^input,
+          where: fragment("?::text = ?", t.identifier, ^input),
           preload: [owners: o]
         )
       else

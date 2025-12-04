@@ -87,7 +87,6 @@ defmodule PlausibleWeb.CustomerSupport.Components.Search do
 
   defp maybe_focus_search("team:" <> rest) do
     [input | mods] = String.split(rest, "+", trim: true)
-    input = String.trim(input)
 
     opts =
       if "sub" in mods do
