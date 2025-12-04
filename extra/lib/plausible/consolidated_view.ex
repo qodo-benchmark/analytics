@@ -22,7 +22,7 @@ defmodule Plausible.ConsolidatedView do
         :skip
 
       consolidated_view ->
-        if has_sites_to_consolidate?(team) do
+        if has_sites_to_consolidate?(consolidated_view.team) do
           consolidated_view
           |> change_stats_dates(team)
           |> bump_updated_at()
@@ -91,8 +91,8 @@ defmodule Plausible.ConsolidatedView do
       start_date = NaiveDateTime.to_date(native_stats_start_at)
 
       site_or_changeset
-      |> Site.set_native_stats_start_at(native_stats_start_at)
       |> Site.set_stats_start_date(start_date)
+      |> Site.set_native_stats_start_at(native_stats_start_at)
     else
       site_or_changeset
     end

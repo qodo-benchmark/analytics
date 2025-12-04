@@ -20,11 +20,11 @@ defmodule Plausible.Site.Removal do
       Teams.Invitations.prune_guest_invitations(site.team)
 
       on_ee do
+        Plausible.Billing.SiteLocker.update_for(site.team, send_email?: false)
+
         if Plausible.Sites.regular?(site) do
           :ok = Plausible.ConsolidatedView.reset_if_enabled(site.team)
         end
-
-        Plausible.Billing.SiteLocker.update_for(site.team, send_email?: false)
       end
 
       %{delete_all: result}
