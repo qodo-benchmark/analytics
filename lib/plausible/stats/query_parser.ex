@@ -57,7 +57,7 @@ defmodule Plausible.Stats.QueryParser do
     parse_list(filters, &parse_filter/1)
   end
 
-  def parse_filters(nil), do: {:ok, nil}
+  def parse_filters(nil), do: {:ok, []}
 
   defp parse_filter(filter) do
     with {:ok, operator} <- parse_operator(filter),
@@ -255,7 +255,7 @@ defmodule Plausible.Stats.QueryParser do
     )
   end
 
-  defp parse_dimensions(nil), do: {:ok, nil}
+  defp parse_dimensions(nil), do: {:ok, []}
 
   def parse_order_by(order_by) when is_list(order_by) do
     parse_list(order_by, &parse_order_by_entry/1)
@@ -313,7 +313,7 @@ defmodule Plausible.Stats.QueryParser do
     end
   end
 
-  def parse_include(nil, _site), do: {:ok, nil}
+  def parse_include(nil, _site), do: {:ok, %{}}
   def parse_include(include, _site), do: {:error, "Invalid include '#{i(include)}'."}
 
   defp atomize_include_keys(map) do
@@ -342,7 +342,7 @@ defmodule Plausible.Stats.QueryParser do
      Map.merge(Plausible.Stats.ParsedQueryParams.default_pagination(), atomize_keys(pagination))}
   end
 
-  defp parse_pagination(nil), do: {:ok, nil}
+  defp parse_pagination(nil), do: {:ok, %{}}
 
   defp atomize_keys(map) when is_map(map) do
     Map.new(map, fn {key, value} ->
