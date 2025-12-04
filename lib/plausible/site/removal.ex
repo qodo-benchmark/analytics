@@ -21,6 +21,10 @@ defmodule Plausible.Site.Removal do
 
       on_ee do
         Plausible.Billing.SiteLocker.update_for(site.team, send_email?: false)
+
+        if Plausible.Sites.regular?(site) do
+          :ok = Plausible.ConsolidatedView.reset_if_enabled(site.team)
+        end
       end
 
       %{delete_all: result}
