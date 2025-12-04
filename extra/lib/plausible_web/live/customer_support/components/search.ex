@@ -87,7 +87,6 @@ defmodule PlausibleWeb.CustomerSupport.Components.Search do
 
   defp maybe_focus_search("team:" <> rest) do
     [input | mods] = String.split(rest, "+", trim: true)
-    input = String.trim(input)
 
     opts =
       if "sub" in mods do
@@ -101,6 +100,15 @@ defmodule PlausibleWeb.CustomerSupport.Components.Search do
         Keyword.merge(opts, with_sso_only?: true)
       else
         opts
+      end
+
+    opts =
+      case Ecto.UUID.cast(input) do
+        {:ok, _uuid} ->
+          Keyword.merge(opts, uuid_provided?: true)
+
+        _ ->
+          opts
       end
 
     {[Resource.Team], input, opts}
