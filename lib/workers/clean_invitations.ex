@@ -8,7 +8,6 @@ defmodule Plausible.Workers.CleanInvitations do
   def perform(_job) do
     cutoff_time =
       NaiveDateTime.utc_now(:second)
-      |> NaiveDateTime.shift(@cutoff)
 
     Repo.delete_all(
       from ti in Plausible.Teams.Invitation,
